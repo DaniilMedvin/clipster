@@ -8,16 +8,18 @@
 ## Кратко
 
 **Что за проект:** менеджер буфера обмена на Avalonia — история в SQLite, поиск, закрепление, вызов по `Ctrl+Shift+V`.
-**День:** 0 из 7 — репозиторий и документы созданы, кода нет.
-**Что делаем прямо сейчас:** ничего; следующий шаг — День 1, ветка `feature/d1-solution`.
-**Ближайшая цель:** День 1 — D1 в `docs/DECISIONS.md`, solution из трёх проектов, CI, окно со списком на тестовых данных.
-**Стек:** .NET, Avalonia, CommunityToolkit.Mvvm, EF Core + SQLite, xUnit.
+**День:** 1 из 7.
+**Что делаем прямо сейчас:** День 1, часть 1 — solution из трёх проектов, ветка `feature/d1-solution`.
+**Ближайшая цель:** CI (часть 2), окно со списком на тестовых данных (часть 3).
+**Стек:** .NET 10, Avalonia 12, CommunityToolkit.Mvvm, EF Core + SQLite, xUnit.
 
 ---
 
 ## Готово
 
 День 0 — репозиторий: `.gitignore`, `.editorconfig`, `.gitattributes`, `CLAUDE.md`, `docs/` (PLAN, STATE, DECISIONS, STYLES), шаблон PR.
+
+День 1, часть 1 — D1 (стек, архитектура, Linux основная ОС). `Clipster.slnx`: `src/Clipster.Core`, `src/Clipster.App` (шаблон `avalonia.mvvm`), `tests/Clipster.Tests`. Общие настройки — `Directory.Build.props`, SDK — `global.json`. Сборка без предупреждений, `dotnet format` чистый, окно шаблона запускается.
 
 ---
 
@@ -31,7 +33,8 @@
 
 ## Известные грабли
 
-Пока нет.
+### 2026-12-21 — шаблон Avalonia и `.editorconfig`
+Файлы шаблона `avalonia.mvvm` приходят с CRLF, а `dotnet new editorconfig` ставит `insert_final_newline = false`, что противоречит `STYLES.md`. Помогло: в `.editorconfig` прописать `end_of_line = lf` и `insert_final_newline = true`, затем прогнать `dotnet format`.
 
 ---
 
@@ -39,7 +42,6 @@
 
 | Кому | Вопрос | Поднят |
 |---|---|---|
-| мне | На какой ОС проверяем «Готово, когда»: Windows (VM / второй ПК) или адаптируем под Linux? | 2026-12-21 |
 | мне | Нужен ли макет в Figma или верстаем по скриншоту Win+V? | 2026-12-21 |
 
 ---
