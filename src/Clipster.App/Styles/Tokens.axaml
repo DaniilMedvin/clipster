@@ -1,0 +1,14 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Токены из docs/STYLES.md, раздел 2: в разметке размеры только через них -->
+  <x:Double x:Key="FontSizeSmall">12</x:Double>
+  <x:Double x:Key="FontSizeBody">14</x:Double>
+
+  <x:Double x:Key="SpacingS">4</x:Double>
+  <Thickness x:Key="SpaceS">4</Thickness>
+
+  <x:Double x:Key="SecondaryTextOpacity">0.6</x:Double>
+
+  <x:Double x:Key="HistoryWindowWidth">420</x:Double>
+  <x:Double x:Key="HistoryWindowHeight">560</x:Double>
+</ResourceDictionary>
