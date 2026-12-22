@@ -36,12 +36,12 @@ public sealed class ClipboardWatcher
         try
         {
             string? text = await _clipboard.TryGetTextAsync();
-            _history.TryAdd(text, DateTimeOffset.Now);
+            await _history.TryAddAsync(text, DateTimeOffset.Now);
         }
         catch (Exception exception)
         {
-            // Любая ошибка чтения — пропуск тика: исключение из async void уронило бы приложение
-            Trace.TraceWarning($"Clipboard read failed, tick skipped: {exception}");
+            // Любая ошибка чтения или записи — пропуск тика: исключение из async void уронило бы приложение
+            Trace.TraceWarning($"Clipboard tick failed, skipped: {exception}");
         }
         finally
         {

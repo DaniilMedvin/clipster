@@ -1,33 +1,53 @@
 using System.Collections.ObjectModel;
 
+using Clipster.Core.Storage;
+
 namespace Clipster.Core.Clips;
 
 public sealed class ClipHistory
 {
-    private readonly ObservableCollection<Clip> _clips = [];
+    // Закреплённые в лимит не входят и сами не удаляются
+    public const int HistoryLimit = 1000;
 
-    public ClipHistory()
+    private readonly ClipRepository _repository;
+    private readonly ObservableCollection<Clip> _clips;
+    private string? _lastText;
+
+    public ClipHistory(ClipRepository repository)
     {
+        _repository = repository;
+        _clips = new ObservableCollection<Clip>(repository.GetAll());
+        _lastText = _clips.FirstOrDefault()?.Text;
         Clips = new ReadOnlyObservableCollection<Clip>(_clips);
     }
 
     // Новые записи сверху: индекс 0 — последняя скопированная
     public ReadOnlyObservableCollection<Clip> Clips { get; }
 
-    public bool TryAdd(string? text, DateTimeOffset copiedAt)
+    public async Task<bool> TryAddAsync(string? text, DateTimeOffset copiedAt, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(text))
+        bool isSameAsLast = text == _lastText;
+        if (string.IsNullOrWhiteSpace(text) || isSameAsLast)
         {
             return false;
         }
 
-        bool isSameAsLast = _clips.Count > 0 && _clips[0].Text == text;
-        if (isSameAsLast)
-        {
-            return false;
-        }
+        var clip = new Clip { Text = text, CopiedAt = copiedAt };
+        await _repository.AddAsync(clip, ct);
+        _clips.Insert(0, clip);
+        _lastText = text;
 
-        _clips.Insert(0, new Clip { Text = text, CopiedAt = copiedAt });
+        await DeleteOverLimitAsync(ct);
         return true;
+    }
+
+    private async Task DeleteOverLimitAsync(CancellationToken ct)
+    {
+        List<Clip> overLimit = _clips.Where(clip => !clip.IsPinned).Skip(HistoryLimit).ToList();
+        foreach (Clip clip in overLimit)
+        {
+            await _repository.DeleteAsync(clip, ct);
+            _clips.Remove(clip);
+        }
     }
 }

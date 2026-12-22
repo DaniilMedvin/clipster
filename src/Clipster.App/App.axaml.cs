@@ -11,6 +11,9 @@ using Clipster.App.Services;
 using Clipster.App.ViewModels;
 using Clipster.App.Views;
 using Clipster.Core.Clips;
+using Clipster.Core.Storage;
+
+using Microsoft.EntityFrameworkCore;
 
 namespace Clipster.App;
 
@@ -28,7 +31,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // Одна история на всё приложение: таймер в неё пишет, окно её показывает
-            var history = new ClipHistory();
+            ClipHistory history = OpenHistory();
             var mainWindow = new MainWindow
             {
                 DataContext = new MainWindowViewModel(history),
@@ -43,5 +46,36 @@ public partial class App : Application
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static ClipHistory OpenHistory()
+    {
+        // ~/.local/share/clipster на Linux
+        string dataFolder = Path.Combine(
+            Environment.GetFolderPath(
+                Environment.SpecialFolder.LocalApplicationData,
+                Environment.SpecialFolderOption.Create),
+            "clipster");
+        CreatePrivateFolder(dataFolder);
+
+        DbContextOptions<ClipsDbContext> options = new DbContextOptionsBuilder<ClipsDbContext>()
+            .UseSqlite($"Data Source={Path.Combine(dataFolder, "clipster.db")}")
+            .Options;
+        var repository = new ClipRepository(options);
+        repository.Migrate();
+
+        return new ClipHistory(repository);
+    }
+
+    private static void CreatePrivateFolder(string path)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Directory.CreateDirectory(path);
+            return;
+        }
+
+        // Права 700: в истории бывают пароли, другим пользователям её не читать
+        Directory.CreateDirectory(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
     }
 }
