@@ -8,7 +8,10 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
 
@@ -19,7 +22,9 @@ jobs:
 
       - run: dotnet restore
 
+      # Только на Linux: на Windows git отдаёт файлы с CRLF, а формат требует LF
       - name: Format
+        if: runner.os == 'Linux'
         run: dotnet format --verify-no-changes --no-restore
 
       - name: Build

@@ -45,6 +45,11 @@ public partial class App : Application
 
             _ = SingleInstance.ListenAsync(ShowWindow);
 
+            if (OperatingSystem.IsWindows())
+            {
+                WindowsHotkey.Register(_mainWindow, ShowWindow);
+            }
+
             // --hidden — для автозапуска: сразу в трей, без окна
             bool isHidden = desktop.Args?.Contains("--hidden") ?? false;
             if (!isHidden)

@@ -2,7 +2,7 @@
 
 **English** | [Русский](README.ru.md)
 
-A clipboard manager for Linux (GNOME). It remembers all the text you copy, keeps the history across reboots and shows it when you press `Ctrl+Shift+B`.
+A clipboard manager for Linux (GNOME) and Windows. It remembers all the text you copy, keeps the history across reboots and shows it when you press `Ctrl+Shift+B`.
 
 | History | Search (dark theme) |
 |---|---|
@@ -20,7 +20,18 @@ Only text is saved, not images or files. The interface is in Russian.
 
 ## Installation
 
-You need Linux x64 with GNOME. There is no need to install .NET, it is bundled.
+There is no need to install .NET, it is bundled.
+
+### Windows (x64)
+
+1. Download [clipster-win-x64.zip](https://github.com/DaniilMedvin/clipster/releases/latest/download/clipster-win-x64.zip) and extract the whole archive.
+2. Run `install.cmd` from the extracted folder.
+
+The file is not signed, so Windows may show "Windows protected your PC": click **More info → Run anyway**.
+
+`install.cmd` copies the app to `%LOCALAPPDATA%\Programs\Clipster`, enables autostart and starts Clipster. Administrator rights are not required. If another app already uses `Ctrl+Shift+B`, open the window from the tray icon.
+
+### Linux (x64, GNOME)
 
 ```bash
 curl -LO https://github.com/DaniilMedvin/clipster/releases/latest/download/clipster-linux-x64.tar.gz
@@ -55,13 +66,20 @@ After `Enter` the clip is in the clipboard: paste it as usual with `Ctrl+V`.
 
 ## Where the data is stored
 
-In `~/.local/share/clipster/clipster.db`. Nothing is sent anywhere, and only your user can access the folder.
+- Linux: `~/.local/share/clipster/clipster.db`
+- Windows: `%LOCALAPPDATA%\clipster\clipster.db`
+
+Nothing is sent anywhere. The folder is in your user profile, closed to other regular users.
 
 ⚠️ The database is not encrypted, and copied passwords end up in the history too. Delete such clips with `Ctrl+Delete`.
 
 ## Uninstalling
 
-Quit Clipster with "Выход" (Exit) in the tray menu, remove the shortcut in the keyboard settings, then run:
+Quit Clipster with "Выход" (Exit) in the tray menu first.
+
+**Windows:** delete `%LOCALAPPDATA%\Programs\Clipster` and `%LOCALAPPDATA%\clipster` (the whole history), then disable Clipster in Task Manager → Startup apps.
+
+**Linux:** remove the shortcut in the keyboard settings, then run:
 
 ```bash
 rm ~/.local/bin/clipster ~/.config/autostart/clipster.desktop
@@ -77,7 +95,7 @@ git clone https://github.com/DaniilMedvin/clipster.git
 cd clipster
 dotnet test
 dotnet run --project src/Clipster.App   # run
-./scripts/install.sh                    # build and install
+./scripts/install.sh                    # build and install (Linux)
 ```
 
 Stack: .NET 10, Avalonia 12, CommunityToolkit.Mvvm, EF Core + SQLite, xUnit.

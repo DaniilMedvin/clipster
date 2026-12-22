@@ -2,7 +2,7 @@
 
 [English](README.md) | **Русский**
 
-Менеджер буфера обмена для Linux (GNOME). Запоминает весь скопированный текст, хранит историю после перезагрузки и показывает её по `Ctrl+Shift+B`.
+Менеджер буфера обмена для Linux (GNOME) и Windows. Запоминает весь скопированный текст, хранит историю после перезагрузки и показывает её по `Ctrl+Shift+B`.
 
 | История | Поиск (тёмная тема) |
 |---|---|
@@ -20,7 +20,18 @@
 
 ## Установка
 
-Нужен Linux x64 с GNOME. .NET ставить не нужно, он внутри программы.
+.NET ставить не нужно, он внутри программы.
+
+### Windows (x64)
+
+1. Скачайте [clipster-win-x64.zip](https://github.com/DaniilMedvin/clipster/releases/latest/download/clipster-win-x64.zip) и распакуйте архив целиком.
+2. Запустите `install.cmd` из распакованной папки.
+
+Файл не подписан, поэтому Windows может показать «Система Windows защитила ваш компьютер»: нажмите **Подробнее → Выполнить в любом случае**.
+
+`install.cmd` копирует программу в `%LOCALAPPDATA%\Programs\Clipster`, включает автозапуск и запускает Clipster. Права администратора не нужны. Если `Ctrl+Shift+B` занято другой программой, открывайте окно через значок в трее.
+
+### Linux (x64, GNOME)
 
 ```bash
 curl -LO https://github.com/DaniilMedvin/clipster/releases/latest/download/clipster-linux-x64.tar.gz
@@ -55,13 +66,20 @@ tar -xzf clipster-linux-x64.tar.gz
 
 ## Где хранятся данные
 
-В `~/.local/share/clipster/clipster.db`. Данные никуда не отправляются, папка доступна только вашему пользователю.
+- Linux: `~/.local/share/clipster/clipster.db`
+- Windows: `%LOCALAPPDATA%\clipster\clipster.db`
+
+Данные никуда не отправляются. Папка лежит в вашем профиле и закрыта от других обычных пользователей.
 
 ⚠️ База не зашифрована, и скопированные пароли тоже попадают в историю. Удаляйте такие записи через `Ctrl+Delete`.
 
 ## Удаление
 
-Закройте Clipster через «Выход» в трее, удалите ярлык в настройках клавиатуры, затем:
+Сначала закройте Clipster через «Выход» в трее.
+
+**Windows:** удалите папки `%LOCALAPPDATA%\Programs\Clipster` и `%LOCALAPPDATA%\clipster` (вся история), затем отключите Clipster в Диспетчере задач → Автозагрузка.
+
+**Linux:** удалите ярлык в настройках клавиатуры, затем:
 
 ```bash
 rm ~/.local/bin/clipster ~/.config/autostart/clipster.desktop
@@ -77,7 +95,7 @@ git clone https://github.com/DaniilMedvin/clipster.git
 cd clipster
 dotnet test
 dotnet run --project src/Clipster.App   # запустить
-./scripts/install.sh                    # собрать и установить
+./scripts/install.sh                    # собрать и установить (Linux)
 ```
 
 Стек: .NET 10, Avalonia 12, CommunityToolkit.Mvvm, EF Core + SQLite, xUnit.
