@@ -8,6 +8,7 @@
         Title="Clipster"
         Width="{StaticResource HistoryWindowWidth}"
         Height="{StaticResource HistoryWindowHeight}"
+        ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen">
 
   <Window.Styles>

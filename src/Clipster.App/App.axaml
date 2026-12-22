@@ -17,6 +17,19 @@
     <local:ViewLocator />
   </Application.DataTemplates>
 
+  <TrayIcon.Icons>
+    <TrayIcons>
+      <TrayIcon Icon="/Assets/avalonia-logo.ico" ToolTipText="Clipster" Clicked="OnShowClicked">
+        <TrayIcon.Menu>
+          <NativeMenu>
+            <NativeMenuItem Header="Показать" Click="OnShowClicked" />
+            <NativeMenuItem Header="Выход" Click="OnExitClicked" />
+          </NativeMenu>
+        </TrayIcon.Menu>
+      </TrayIcon>
+    </TrayIcons>
+  </TrayIcon.Icons>
+
   <Application.Styles>
     <FluentTheme />
   </Application.Styles>

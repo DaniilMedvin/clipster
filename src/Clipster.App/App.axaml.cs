@@ -20,6 +20,7 @@ namespace Clipster.App;
 public partial class App : Application
 {
     private ClipboardWatcher? _clipboardWatcher;
+    private MainWindow? _mainWindow;
 
     public override void Initialize()
     {
@@ -32,19 +33,43 @@ public partial class App : Application
         {
             // Одна история на всё приложение: таймер в неё пишет, окно её показывает
             ClipHistory history = OpenHistory();
-            var mainWindow = new MainWindow();
+            _mainWindow = new MainWindow();
 
             // Буфер в Avalonia доступен только через окно (TopLevel)
-            IClipboard clipboard = mainWindow.Clipboard
+            IClipboard clipboard = _mainWindow.Clipboard
                 ?? throw new InvalidOperationException("Clipboard is not available on this platform.");
-            mainWindow.DataContext = new MainWindowViewModel(history, clipboard);
-            desktop.MainWindow = mainWindow;
+            _mainWindow.DataContext = new MainWindowViewModel(history, clipboard);
 
             _clipboardWatcher = new ClipboardWatcher(clipboard, history);
             _clipboardWatcher.Start();
+
+            _ = SingleInstance.ListenAsync(ShowWindow);
+
+            // --hidden — для автозапуска: сразу в трей, без окна
+            bool isHidden = desktop.Args?.Contains("--hidden") ?? false;
+            if (!isHidden)
+            {
+                ShowWindow();
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private void ShowWindow()
+    {
+        _mainWindow?.Show();
+        _mainWindow?.Activate();
+    }
+
+    private void OnShowClicked(object? sender, EventArgs e)
+    {
+        ShowWindow();
+    }
+
+    private void OnExitClicked(object? sender, EventArgs e)
+    {
+        ((IClassicDesktopStyleApplicationLifetime)ApplicationLifetime!).Shutdown();
     }
 
     private static ClipHistory OpenHistory()

@@ -14,6 +14,7 @@ public partial class MainWindow : Window
 
         // Tunnel: окно видит клавишу раньше поля поиска, иначе оно забрало бы стрелки себе
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        Deactivated += (_, _) => Hide();
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
@@ -23,6 +24,18 @@ public partial class MainWindow : Window
         base.OnOpened(e);
         ViewModel.Reset();
         SearchBox.Focus();
+    }
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+
+        // Крестик прячет окно, а не закрывает: приложение живёт в трее, выход — через его меню
+        if (e.CloseReason == WindowCloseReason.WindowClosing)
+        {
+            e.Cancel = true;
+            Hide();
+        }
     }
 
     private async void OnPreviewKeyDown(object? sender, KeyEventArgs e)
