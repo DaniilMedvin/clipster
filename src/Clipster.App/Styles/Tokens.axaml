@@ -5,8 +5,10 @@
   <x:Double x:Key="FontSizeBody">14</x:Double>
 
   <x:Double x:Key="SpacingS">4</x:Double>
+  <x:Double x:Key="SpacingM">8</x:Double>
   <Thickness x:Key="SpaceS">4</Thickness>
   <Thickness x:Key="SpaceM">8</Thickness>
+  <Thickness x:Key="SpaceTopM">0,8,0,0</Thickness>
 
   <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
 

@@ -53,6 +53,20 @@ public sealed class ClipHistory
         _clips.Move(index, GetPosition(toggled));
     }
 
+    public async Task EditTextAsync(Clip clip, string text, CancellationToken ct = default)
+    {
+        int index = _clips.IndexOf(clip);
+        bool isDeleted = index < 0;
+        if (isDeleted || string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        Clip edited = clip with { Text = text };
+        await _repository.UpdateAsync(edited, ct);
+        _clips[index] = edited;
+    }
+
     public async Task DeleteAsync(Clip clip, CancellationToken ct = default)
     {
         await _repository.DeleteAsync(clip, ct);

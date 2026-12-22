@@ -32,6 +32,19 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     public partial Clip? SelectedClip { get; set; }
 
+    // Запись, которую сейчас меняют; null — обычный режим со списком
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEditing))]
+    public partial Clip? EditedClip { get; private set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveEditCommand))]
+    public partial string EditedText { get; set; } = "";
+
+    public bool IsEditing => EditedClip is not null;
+
+    private bool CanSaveEdit => !string.IsNullOrWhiteSpace(EditedText);
+
     public bool IsHistoryEmpty => _history.Clips.Count == 0;
 
     public bool IsNothingFound => !IsHistoryEmpty && Clips.Count == 0;
@@ -73,6 +86,36 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             await _history.DeleteAsync(clip);
         }
+    }
+
+    [RelayCommand]
+    private void StartEdit(Clip? clip)
+    {
+        clip ??= SelectedClip;
+        if (clip is null)
+        {
+            return;
+        }
+
+        SelectedClip = clip;
+        EditedText = clip.Text;
+        EditedClip = clip;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSaveEdit))]
+    private async Task SaveEditAsync()
+    {
+        if (EditedClip is not null)
+        {
+            await _history.EditTextAsync(EditedClip, EditedText);
+            EditedClip = null;
+        }
+    }
+
+    [RelayCommand]
+    private void CancelEdit()
+    {
+        EditedClip = null;
     }
 
     partial void OnSearchTextChanged(string value)

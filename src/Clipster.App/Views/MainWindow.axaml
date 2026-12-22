@@ -37,55 +37,81 @@
     </Style>
   </Window.Styles>
 
-  <DockPanel>
-    <TextBox x:Name="SearchBox"
-             DockPanel.Dock="Top"
-             Margin="{StaticResource SpaceM}"
-             Text="{Binding SearchText}"
-             PlaceholderText="Поиск" />
+  <Panel>
+    <DockPanel IsVisible="{Binding !IsEditing}">
+      <TextBox x:Name="SearchBox"
+               DockPanel.Dock="Top"
+               Margin="{StaticResource SpaceM}"
+               Text="{Binding SearchText}"
+               PlaceholderText="Поиск" />
 
-    <Panel>
-      <ListBox x:Name="HistoryList"
-               ItemsSource="{Binding Clips}"
-               SelectedItem="{Binding SelectedClip}"
-               Padding="{StaticResource SpaceS}">
-        <ListBox.ItemTemplate>
-          <DataTemplate x:DataType="clips:Clip">
-            <Grid ColumnDefinitions="*,Auto,Auto">
-            <StackPanel Spacing="{StaticResource SpacingS}"
-                          Background="Transparent"
-                          DoubleTapped="OnClipDoubleTapped">
-                <TextBlock Text="{Binding Text}"
-                           FontSize="{StaticResource FontSizeBody}"
-                           TextWrapping="Wrap"
-                           MaxLines="2"
-                           TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding CopiedAt, StringFormat='{}{0:HH:mm}'}"
-                           FontSize="{StaticResource FontSizeSmall}"
-                           Opacity="{StaticResource SecondaryTextOpacity}" />
-              </StackPanel>
-            <Button Grid.Column="1"
-                    Classes="action"
-                    Classes.pinned="{Binding IsPinned}"
-                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TogglePinCommand}"
-                    CommandParameter="{Binding}"
-                    AutomationProperties.Name="Закрепить или открепить"
-                    ToolTip.Tip="Закрепить или открепить (Ctrl+P)"
-                    Content="📌" />
-            <Button Grid.Column="2"
-                    Classes="action"
-                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteCommand}"
-                    CommandParameter="{Binding}"
-                    AutomationProperties.Name="Удалить"
-                    ToolTip.Tip="Удалить (Ctrl+Delete)"
-                    Content="✕" />
-          </Grid>
-          </DataTemplate>
-        </ListBox.ItemTemplate>
-      </ListBox>
+      <Panel>
+        <ListBox x:Name="HistoryList"
+                 ItemsSource="{Binding Clips}"
+                 SelectedItem="{Binding SelectedClip}"
+                 Padding="{StaticResource SpaceS}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="clips:Clip">
+              <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+              <StackPanel Spacing="{StaticResource SpacingS}"
+                            Background="Transparent"
+                            DoubleTapped="OnClipDoubleTapped">
+                  <TextBlock Text="{Binding Text}"
+                             FontSize="{StaticResource FontSizeBody}"
+                             TextWrapping="Wrap"
+                             MaxLines="2"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding CopiedAt, StringFormat='{}{0:HH:mm}'}"
+                             FontSize="{StaticResource FontSizeSmall}"
+                             Opacity="{StaticResource SecondaryTextOpacity}" />
+                </StackPanel>
+              <Button Grid.Column="1"
+                      Classes="action"
+                      Classes.pinned="{Binding IsPinned}"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TogglePinCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Закрепить или открепить"
+                      ToolTip.Tip="Закрепить или открепить (Ctrl+P)"
+                      Content="📌" />
+              <Button Grid.Column="2"
+                      Classes="action"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).StartEditCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Изменить"
+                      ToolTip.Tip="Изменить (Ctrl+E)"
+                      Content="✎" />
+              <Button Grid.Column="3"
+                      Classes="action"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteCommand}"
+                      CommandParameter="{Binding}"
+                      AutomationProperties.Name="Удалить"
+                      ToolTip.Tip="Удалить (Ctrl+Delete)"
+                      Content="✕" />
+            </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
 
-      <TextBlock Classes="placeholder" Text="Скопируйте что-нибудь" IsVisible="{Binding IsHistoryEmpty}" />
-      <TextBlock Classes="placeholder" Text="Ничего не найдено" IsVisible="{Binding IsNothingFound}" />
-    </Panel>
-  </DockPanel>
+        <TextBlock Classes="placeholder" Text="Скопируйте что-нибудь" IsVisible="{Binding IsHistoryEmpty}" />
+        <TextBlock Classes="placeholder" Text="Ничего не найдено" IsVisible="{Binding IsNothingFound}" />
+      </Panel>
+    </DockPanel>
+
+    <DockPanel x:Name="EditPanel" IsVisible="{Binding IsEditing}" Margin="{StaticResource SpaceM}">
+      <StackPanel DockPanel.Dock="Bottom"
+                  Orientation="Horizontal"
+                  HorizontalAlignment="Right"
+                  Spacing="{StaticResource SpacingM}"
+                  Margin="{StaticResource SpaceTopM}">
+        <Button Content="Отмена" ToolTip.Tip="Esc" Command="{Binding CancelEditCommand}" />
+        <Button Classes="accent" Content="Сохранить" ToolTip.Tip="Ctrl+Enter" Command="{Binding SaveEditCommand}" />
+      </StackPanel>
+      <TextBox x:Name="EditBox"
+               AutomationProperties.Name="Текст записи"
+               Text="{Binding EditedText}"
+               AcceptsReturn="True"
+               TextWrapping="Wrap"
+               VerticalContentAlignment="Top" />
+    </DockPanel>
+  </Panel>
 </Window>

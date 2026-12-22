@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 
 using Clipster.App.ViewModels;
 
@@ -14,6 +15,14 @@ public partial class MainWindow : Window
 
         // Tunnel: окно видит клавишу раньше поля поиска, иначе оно забрало бы стрелки себе
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        EditPanel.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == IsVisibleProperty)
+            {
+                // Post: поле примет фокус только после того, как панели сменят друг друга
+                Dispatcher.UIThread.Post(FocusInput);
+            }
+        };
         Deactivated += (_, _) => Hide();
     }
 
@@ -22,8 +31,14 @@ public partial class MainWindow : Window
     protected override void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        ViewModel.Reset();
-        SearchBox.Focus();
+
+        // Окно могло спрятаться посреди правки: начатый текст не теряем
+        if (!ViewModel.IsEditing)
+        {
+            ViewModel.Reset();
+        }
+
+        FocusInput();
     }
 
     protected override void OnClosing(WindowClosingEventArgs e)
@@ -40,6 +55,12 @@ public partial class MainWindow : Window
 
     private async void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
+        if (ViewModel.IsEditing)
+        {
+            OnEditKeyDown(e);
+            return;
+        }
+
         // Handled ставим до await: после него событие уже ушло дальше
         switch (e.Key)
         {
@@ -55,6 +76,10 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 await ViewModel.TogglePinCommand.ExecuteAsync(null);
                 break;
+            case Key.E when e.KeyModifiers == KeyModifiers.Control:
+                e.Handled = true;
+                ViewModel.StartEditCommand.Execute(null);
+                break;
             case Key.Delete when e.KeyModifiers == KeyModifiers.Control:
                 e.Handled = true;
                 await ViewModel.DeleteCommand.ExecuteAsync(null);
@@ -68,6 +93,32 @@ public partial class MainWindow : Window
                 Hide();
                 break;
         }
+    }
+
+    private void OnEditKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            ViewModel.CancelEditCommand.Execute(null);
+            return;
+        }
+
+        bool isSave = e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.Control;
+        if (isSave)
+        {
+            e.Handled = true;
+            if (ViewModel.SaveEditCommand.CanExecute(null))
+            {
+                ViewModel.SaveEditCommand.Execute(null);
+            }
+        }
+    }
+
+    private void FocusInput()
+    {
+        TextBox input = ViewModel.IsEditing ? EditBox : SearchBox;
+        input.Focus();
     }
 
     private async void OnClipDoubleTapped(object? sender, TappedEventArgs e)

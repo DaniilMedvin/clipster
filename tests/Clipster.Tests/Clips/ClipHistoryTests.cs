@@ -180,6 +180,41 @@ public sealed class ClipHistoryTests : IDisposable
         Assert.Equal(["a"], _database.OpenHistory().Clips.Select(c => c.Text));
     }
 
+    [Fact]
+    public async Task EditTextAsync_NewText_ReplacesInPlaceAndSurvivesRestart()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("a", "b", "c");
+
+        await history.EditTextAsync(history.Clips[1], "edited");
+
+        Assert.Equal(["c", "edited", "a"], history.Clips.Select(c => c.Text));
+        Assert.Equal(["c", "edited", "a"], _database.OpenHistory().Clips.Select(c => c.Text));
+    }
+
+    [Fact]
+    public async Task EditTextAsync_OriginalStillInClipboard_DoesNotComeBack()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("original");
+
+        await history.EditTextAsync(history.Clips[0], "edited");
+        await history.TryAddAsync("original", Now);
+
+        Assert.Equal(["edited"], history.Clips.Select(c => c.Text));
+    }
+
+    [Fact]
+    public async Task EditTextAsync_EmptyTextOrDeletedClip_ChangesNothing()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("a", "b");
+        Clip deleted = history.Clips[0];
+        await history.DeleteAsync(deleted);
+
+        await history.EditTextAsync(deleted, "edited");
+        await history.EditTextAsync(history.Clips[0], " ");
+
+        Assert.Equal(["a"], history.Clips.Select(c => c.Text));
+    }
+
     private async Task<ClipHistory> OpenHistoryWithAsync(params string[] texts)
     {
         ClipHistory history = _database.OpenHistory();
