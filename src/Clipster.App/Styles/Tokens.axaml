@@ -6,6 +6,7 @@
 
   <x:Double x:Key="SpacingS">4</x:Double>
   <Thickness x:Key="SpaceS">4</Thickness>
+  <Thickness x:Key="SpaceM">8</Thickness>
 
   <x:Double x:Key="SecondaryTextOpacity">0.6</x:Double>
 

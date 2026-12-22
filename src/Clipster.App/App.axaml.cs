@@ -32,15 +32,14 @@ public partial class App : Application
         {
             // Одна история на всё приложение: таймер в неё пишет, окно её показывает
             ClipHistory history = OpenHistory();
-            var mainWindow = new MainWindow
-            {
-                DataContext = new MainWindowViewModel(history),
-            };
-            desktop.MainWindow = mainWindow;
+            var mainWindow = new MainWindow();
 
             // Буфер в Avalonia доступен только через окно (TopLevel)
             IClipboard clipboard = mainWindow.Clipboard
                 ?? throw new InvalidOperationException("Clipboard is not available on this platform.");
+            mainWindow.DataContext = new MainWindowViewModel(history, clipboard);
+            desktop.MainWindow = mainWindow;
+
             _clipboardWatcher = new ClipboardWatcher(clipboard, history);
             _clipboardWatcher.Start();
         }

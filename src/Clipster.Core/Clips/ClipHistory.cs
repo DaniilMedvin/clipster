@@ -41,6 +41,13 @@ public sealed class ClipHistory
         return true;
     }
 
+    public IReadOnlyList<Clip> Search(string searchText)
+    {
+        return _clips
+            .Where(clip => clip.Text.Contains(searchText.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+    }
+
     private async Task DeleteOverLimitAsync(CancellationToken ct)
     {
         List<Clip> overLimit = _clips.Where(clip => !clip.IsPinned).Skip(HistoryLimit).ToList();

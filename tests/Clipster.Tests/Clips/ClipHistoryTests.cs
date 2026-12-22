@@ -115,4 +115,21 @@ public sealed class ClipHistoryTests : IDisposable
         Assert.Contains("pinned", savedTexts);
         Assert.DoesNotContain("clip 0", savedTexts);
     }
+
+    [Theory]
+    [InlineData("ПРИВЕТ", new[] { "Привет, мир" })]
+    [InlineData(" git ", new[] { "git push", "git pull" })]
+    [InlineData("", new[] { "Привет, мир", "git push", "git pull" })]
+    [InlineData("нет такого", new string[0])]
+    public async Task Search_Text_FindsIgnoringCaseAndOuterSpaces(string searchText, string[] expected)
+    {
+        ClipHistory history = _database.OpenHistory();
+        await history.TryAddAsync("git pull", Now);
+        await history.TryAddAsync("git push", Now);
+        await history.TryAddAsync("Привет, мир", Now);
+
+        IReadOnlyList<Clip> found = history.Search(searchText);
+
+        Assert.Equal(expected, found.Select(c => c.Text));
+    }
 }
