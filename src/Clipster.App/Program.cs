@@ -15,7 +15,7 @@ sealed class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // Уже запущены (например, нажат ярлык Ctrl+Shift+V): просим показать окно и выходим
+        // Уже запущены (например, нажат ярлык Ctrl+Shift+B): просим показать окно и выходим
         using Mutex mutex = SingleInstance.Acquire(out bool isFirst);
         if (!isFirst)
         {
