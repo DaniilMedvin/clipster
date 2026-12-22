@@ -1,24 +1,26 @@
 # Clipster
 
-Менеджер буфера обмена для Linux (GNOME). Запоминает весь скопированный текст, хранит историю после перезагрузки и показывает её по `Ctrl+Shift+B`.
+**English** | [Русский](README.ru.md)
 
-| История | Поиск (тёмная тема) |
+A clipboard manager for Linux (GNOME). It remembers all the text you copy, keeps the history across reboots and shows it when you press `Ctrl+Shift+B`.
+
+| History | Search (dark theme) |
 |---|---|
-| ![Окно истории с закреплённой записью](docs/images/history.png) | ![Поиск по слову git](docs/images/search.png) |
+| ![History window with a pinned clip](docs/images/history.png) | ![Searching for the word git](docs/images/search.png) |
 
-## Возможности
+## Features
 
-- История в SQLite: последние 1000 записей, закреплённые хранятся без ограничения
-- Поиск на лету
-- Закрепление, изменение и удаление записей
-- Работа из трея, автозапуск при входе в систему
-- Светлая и тёмная тема — по системе
+- History stored in SQLite: the last 1000 clips, pinned clips are kept without a limit
+- Instant search
+- Pin, edit and delete clips
+- Lives in the tray and starts when you log in
+- Light and dark theme, following the system
 
-Сохраняется только текст, картинки и файлы — нет.
+Only text is saved, not images or files. The interface is in Russian.
 
-## Установка
+## Installation
 
-Нужен Linux x64 с GNOME. .NET ставить не нужно, он внутри программы.
+You need Linux x64 with GNOME. There is no need to install .NET, it is bundled.
 
 ```bash
 curl -LO https://github.com/DaniilMedvin/clipster/releases/latest/download/clipster-linux-x64.tar.gz
@@ -27,55 +29,55 @@ tar -xzf clipster-linux-x64.tar.gz
 ~/.local/bin/clipster
 ```
 
-`install.sh` копирует программу в `~/.local/bin/clipster`, включает автозапуск и добавляет в GNOME ярлык `Ctrl+Shift+B`. Права root не нужны.
+`install.sh` copies the app to `~/.local/bin/clipster`, enables autostart and adds the `Ctrl+Shift+B` shortcut to GNOME. Root is not required.
 
-Чтобы видеть значок в трее, включите расширение GNOME [AppIndicator Support](https://extensions.gnome.org/extension/615/appindicator-support/). Без него программа тоже работает, окно открывается по ярлыку.
+To see the tray icon, enable the [AppIndicator Support](https://extensions.gnome.org/extension/615/appindicator-support/) GNOME extension. The app works without it too: use the shortcut to open the window.
 
-Поменять сочетание клавиш: Настройки → Клавиатура → Комбинации клавиш → Дополнительные комбинации → Clipster.
+To change the shortcut: Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts → Clipster.
 
-**Обновление:** закройте Clipster через «Выход» в трее, повторите установку и запустите снова.
+**Updating:** quit Clipster with "Выход" (Exit) in the tray menu, repeat the installation and start it again. Your history is kept.
 
-## Клавиши
+## Keys
 
-| Клавиша | Действие |
+| Key | Action |
 |---|---|
-| `Ctrl+Shift+B` | Открыть окно |
-| `↑` / `↓` | Выбрать запись |
-| `Enter` или двойной клик | Скопировать запись и спрятать окно |
-| `Ctrl+P` | Закрепить или открепить |
-| `Ctrl+E` | Изменить: `Ctrl+Enter` — сохранить, `Esc` — отменить |
-| `Ctrl+Delete` | Удалить |
-| `Esc` | Спрятать окно |
+| `Ctrl+Shift+B` | Open the window |
+| `↑` / `↓` | Select a clip |
+| `Enter` or double click | Copy the clip and hide the window |
+| `Ctrl+P` | Pin or unpin |
+| `Ctrl+E` | Edit: `Ctrl+Enter` to save, `Esc` to cancel |
+| `Ctrl+Delete` | Delete |
+| `Esc` | Hide the window |
 
-То же самое доступно мышью: кнопки 📌, ✎ и ✕ в строке записи.
+You can also use the mouse: every clip has 📌, ✎ and ✕ buttons.
 
-После `Enter` запись лежит в буфере: вставьте её как обычно, `Ctrl+V`.
+After `Enter` the clip is in the clipboard: paste it as usual with `Ctrl+V`.
 
-## Где хранятся данные
+## Where the data is stored
 
-В `~/.local/share/clipster/clipster.db`. Данные никуда не отправляются, папка доступна только вашему пользователю.
+In `~/.local/share/clipster/clipster.db`. Nothing is sent anywhere, and only your user can access the folder.
 
-⚠️ База не зашифрована, и скопированные пароли тоже попадают в историю. Удаляйте такие записи через `Ctrl+Delete`.
+⚠️ The database is not encrypted, and copied passwords end up in the history too. Delete such clips with `Ctrl+Delete`.
 
-## Удаление
+## Uninstalling
 
-Закройте Clipster через «Выход» в трее, удалите ярлык в настройках клавиатуры, затем:
+Quit Clipster with "Выход" (Exit) in the tray menu, remove the shortcut in the keyboard settings, then run:
 
 ```bash
 rm ~/.local/bin/clipster ~/.config/autostart/clipster.desktop
-rm -r ~/.local/share/clipster   # вся история
+rm -r ~/.local/share/clipster   # the whole history
 ```
 
-## Сборка из исходников
+## Building from source
 
-Нужен .NET SDK 10.
+You need the .NET SDK 10.
 
 ```bash
 git clone https://github.com/DaniilMedvin/clipster.git
 cd clipster
 dotnet test
-dotnet run --project src/Clipster.App   # запустить
-./scripts/install.sh                    # собрать и установить
+dotnet run --project src/Clipster.App   # run
+./scripts/install.sh                    # build and install
 ```
 
-Стек: .NET 10, Avalonia 12, CommunityToolkit.Mvvm, EF Core + SQLite, xUnit.
+Stack: .NET 10, Avalonia 12, CommunityToolkit.Mvvm, EF Core + SQLite, xUnit.
