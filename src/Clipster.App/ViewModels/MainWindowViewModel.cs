@@ -5,6 +5,7 @@ using Avalonia.Input.Platform;
 using Clipster.Core.Clips;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Clipster.App.ViewModels;
 
@@ -53,6 +54,27 @@ public partial class MainWindowViewModel : ViewModelBase
         SelectedClip = Clips.FirstOrDefault();
     }
 
+    // Без параметра команда работает с выбранной записью (клавиатура), с параметром — с записью под кнопкой
+    [RelayCommand]
+    private async Task TogglePinAsync(Clip? clip)
+    {
+        clip ??= SelectedClip;
+        if (clip is not null)
+        {
+            await _history.TogglePinAsync(clip);
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync(Clip? clip)
+    {
+        clip ??= SelectedClip;
+        if (clip is not null)
+        {
+            await _history.DeleteAsync(clip);
+        }
+    }
+
     partial void OnSearchTextChanged(string value)
     {
         Refresh();
@@ -63,7 +85,12 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         // Запоминаем выбор до смены списка: ListBox при смене сбрасывает его в null
         Clip? selected = SelectedClip;
+        int selectedIndex = selected is null ? 0 : Clips.ToList().IndexOf(selected);
         Clips = _history.Search(SearchText);
-        SelectedClip = Clips.FirstOrDefault(clip => clip.Id == selected?.Id) ?? Clips.FirstOrDefault();
+
+        // Выбранную удалили — выбираем соседнюю на том же месте
+        SelectedClip = Clips.FirstOrDefault(clip => clip.Id == selected?.Id)
+            ?? Clips.ElementAtOrDefault(selectedIndex)
+            ?? Clips.LastOrDefault();
     }
 }

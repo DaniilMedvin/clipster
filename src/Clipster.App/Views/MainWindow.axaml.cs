@@ -38,6 +38,14 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 MoveSelection(-1);
                 break;
+            case Key.P when e.KeyModifiers == KeyModifiers.Control:
+                e.Handled = true;
+                await ViewModel.TogglePinCommand.ExecuteAsync(null);
+                break;
+            case Key.Delete when e.KeyModifiers == KeyModifiers.Control:
+                e.Handled = true;
+                await ViewModel.DeleteCommand.ExecuteAsync(null);
+                break;
             case Key.Enter:
                 e.Handled = true;
                 await CopyAndHideAsync();

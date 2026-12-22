@@ -1,6 +1,6 @@
 namespace Clipster.Core.Clips;
 
-public sealed class Clip
+public sealed record Clip
 {
     public int Id { get; set; }
 
@@ -8,5 +8,5 @@ public sealed class Clip
 
     public DateTimeOffset CopiedAt { get; init; }
 
-    public bool IsPinned { get; set; }
+    public bool IsPinned { get; init; }
 }

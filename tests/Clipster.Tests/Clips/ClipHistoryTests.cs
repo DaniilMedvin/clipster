@@ -132,4 +132,62 @@ public sealed class ClipHistoryTests : IDisposable
 
         Assert.Equal(expected, found.Select(c => c.Text));
     }
+
+    [Fact]
+    public async Task TogglePinAsync_OldClip_MovesAboveNewOnesAndSurvivesRestart()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("a", "b", "c");
+
+        await history.TogglePinAsync(history.Clips[2]);
+        await history.TryAddAsync("d", Now);
+
+        string[] expected = ["a", "d", "c", "b"];
+        Assert.True(history.Clips[0].IsPinned);
+        Assert.Equal(expected, history.Clips.Select(c => c.Text));
+        Assert.Equal(expected, _database.OpenHistory().Clips.Select(c => c.Text));
+    }
+
+    [Fact]
+    public async Task TogglePinAsync_Twice_ReturnsClipToItsPlace()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("a", "b", "c");
+
+        await history.TogglePinAsync(history.Clips[1]);
+        await history.TogglePinAsync(history.Clips[0]);
+
+        Assert.Equal(["c", "b", "a"], history.Clips.Select(c => c.Text));
+    }
+
+    [Fact]
+    public async Task TryAddAsync_LastCopiedTextWithPinnedAbove_Skips()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("pinned", "last");
+        await history.TogglePinAsync(history.Clips[1]);
+
+        Assert.False(await history.TryAddAsync("last", Now));
+        Assert.False(await _database.OpenHistory().TryAddAsync("last", Now));
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ClipStillInClipboard_DoesNotComeBack()
+    {
+        ClipHistory history = await OpenHistoryWithAsync("a", "b");
+
+        await history.DeleteAsync(history.Clips[0]);
+        await history.TryAddAsync("b", Now);
+
+        Assert.Equal(["a"], history.Clips.Select(c => c.Text));
+        Assert.Equal(["a"], _database.OpenHistory().Clips.Select(c => c.Text));
+    }
+
+    private async Task<ClipHistory> OpenHistoryWithAsync(params string[] texts)
+    {
+        ClipHistory history = _database.OpenHistory();
+        foreach (string text in texts)
+        {
+            await history.TryAddAsync(text, Now);
+        }
+
+        return history;
+    }
 }

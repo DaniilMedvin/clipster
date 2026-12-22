@@ -21,6 +21,19 @@
     <Style Selector="ListBoxItem">
       <Setter Property="Focusable" Value="False" />
     </Style>
+    <Style Selector="Button.action">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Opacity" Value="{StaticResource InactiveActionOpacity}" />
+    </Style>
+    <Style Selector="Button.action:pointerover">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.pinned">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+    </Style>
   </Window.Styles>
 
   <DockPanel>
@@ -37,18 +50,35 @@
                Padding="{StaticResource SpaceS}">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="clips:Clip">
+            <Grid ColumnDefinitions="*,Auto,Auto">
             <StackPanel Spacing="{StaticResource SpacingS}"
-                        Background="Transparent"
-                        DoubleTapped="OnClipDoubleTapped">
-              <TextBlock Text="{Binding Text}"
-                         FontSize="{StaticResource FontSizeBody}"
-                         TextWrapping="Wrap"
-                         MaxLines="2"
-                         TextTrimming="CharacterEllipsis" />
-              <TextBlock Text="{Binding CopiedAt, StringFormat='{}{0:HH:mm}'}"
-                         FontSize="{StaticResource FontSizeSmall}"
-                         Opacity="{StaticResource SecondaryTextOpacity}" />
-            </StackPanel>
+                          Background="Transparent"
+                          DoubleTapped="OnClipDoubleTapped">
+                <TextBlock Text="{Binding Text}"
+                           FontSize="{StaticResource FontSizeBody}"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding CopiedAt, StringFormat='{}{0:HH:mm}'}"
+                           FontSize="{StaticResource FontSizeSmall}"
+                           Opacity="{StaticResource SecondaryTextOpacity}" />
+              </StackPanel>
+            <Button Grid.Column="1"
+                    Classes="action"
+                    Classes.pinned="{Binding IsPinned}"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).TogglePinCommand}"
+                    CommandParameter="{Binding}"
+                    AutomationProperties.Name="Закрепить или открепить"
+                    ToolTip.Tip="Закрепить или открепить (Ctrl+P)"
+                    Content="📌" />
+            <Button Grid.Column="2"
+                    Classes="action"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DeleteCommand}"
+                    CommandParameter="{Binding}"
+                    AutomationProperties.Name="Удалить"
+                    ToolTip.Tip="Удалить (Ctrl+Delete)"
+                    Content="✕" />
+          </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
