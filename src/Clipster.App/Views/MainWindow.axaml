@@ -10,10 +10,6 @@
         Height="{StaticResource HistoryWindowHeight}"
         WindowStartupLocation="CenterScreen">
 
-  <Design.DataContext>
-    <vm:MainWindowViewModel />
-  </Design.DataContext>
-
   <ListBox ItemsSource="{Binding Clips}" Padding="{StaticResource SpaceS}">
     <ListBox.ItemTemplate>
       <DataTemplate x:DataType="clips:Clip">
